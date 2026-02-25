@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+{% load static %}
+<head>
+  <title>Show one Book</title>
+  <meta name="keywords" content="Books, recent, Learning, library">
+  <meta name="description" content="Books website">
+  <meta name="author" content="author name">
+  <link rel="icon" href="{% static 'qu-icon.png' %}">
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="{% static 'styles.css' %}"> 
+</head>
+<body>
+ 
+<a href="{% url 'books.list_books' %}">Go Back</a>
+ 
+<h1>Details of Book1</h1>
+<h2>الرجل النبيل</h2>
+<h2>المؤلف: علي جابر الفيفي</h2>
+<p><strong> الرجل النبيل </strong> كتاب يستعرض سيرة الرسول ﷺ بأسلوب أدبي رقيق ومبسط يعرض مواقف مختارة من حياة النبي بطريقة تُشعر القارئ بعمق الشخصية ورفعة النفس بدون إسهاب أو تعقيد</p>
+ 
+<img src="{% static 'book1.jpg' %}" alt="Book1 img desc" width="200" height="200">
+ 
+</body>
+</html>
