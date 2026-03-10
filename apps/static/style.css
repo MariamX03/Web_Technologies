@@ -16,3 +16,106 @@
 .topnav a.active{
   color: #008CBA;
 }
+
+
+
+/* link.html*/
+.links-container {
+    text-align: center; 
+    width: 100%;
+}
+
+
+.qu-link {
+    display: block;      
+    padding: 20px 0;     
+    text-decoration: underline; 
+    font-weight: bold;
+    width: 100%;         
+    border: none;
+}
+
+.link-green {
+    background-color: #b2f2bb; 
+    color: red;
+}
+
+.link-grey {
+    background-color: #555555; 
+    color: #ffd700;           
+}
+
+.link-black {
+    background-color: #000000; 
+    color: white;
+}
+
+.qu-link:hover {
+    opacity: 0.8; 
+    cursor: pointer;
+}
+
+
+/* formatting.html*/
+.format-header {
+    background-color: #f5f5dc;
+    color: #228b22;           
+    padding: 10px;
+    font-family: serif;
+    font-size: 24px;
+    margin-bottom: 20px;
+}
+
+.format-item {
+    margin-bottom: 10px;
+    font-family: Arial, sans-serif;
+}
+
+
+/* listing.html*/
+.listing-header {
+    background-color: #76aab1; 
+    color: white;
+    padding: 15px;
+    font-family: Arial, sans-serif;
+    font-size: 28px;
+    margin-bottom: 20px;
+}
+
+.listing-content {
+    font-family: Arial, sans-serif;
+    line-height: 1.6;
+}
+
+
+/* tables.html*/
+.table-container {
+    font-family: Arial, sans-serif;
+    margin: 20px auto;
+    text-align: center;
+}
+
+.fruit-table {
+    border: 3px double black;
+    border-collapse: separate;
+    margin: 0 auto;
+}
+.fruit-table td, .fruit-table th {
+    border: 1px solid gray;
+    padding: 5px 15px;
+}
+
+.complex-table {
+    width: 90%;
+    border-collapse: collapse;
+    margin: 20px auto;
+}
+.complex-table td, .complex-table th {
+    border: 1px solid #333;
+    padding: 10px;
+    text-align: center;
+}
+.camel-img {
+    width: 250px;
+    height: auto;
+}

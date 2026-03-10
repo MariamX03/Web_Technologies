@@ -1,0 +1,61 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body>
+
+    <div class="table-container">
+        <h3>Table 1: Table of Fruits and Their Prices</h3>
+        <table class="fruit-table">
+            <tr><th>Fruit</th><th>Price</th></tr>
+            <tr><td>Apple</td><td>$0.25</td></tr>
+            <tr><td>Orange</td><td>$0.50</td></tr>
+            <tr><td>Banana</td><td>$1.00</td></tr>
+            <tr><td>Pineapple</td><td>$2.00</td></tr>
+            <tr><td><b>Total</b></td><td><b>$3.75</b></td></tr>
+        </table>
+
+        <br><br>
+
+        <h3>Table 2: A more complex sample table</h3>
+        <table class="complex-table">
+            <tr>
+                <td rowspan="3">
+                    <img src="{% static 'desert.jpg' %}" class="camel-img" alt="Camel in Desert">
+                    <br><b>Dromedary</b>
+                </td>
+                <th colspan="4">Camelid comparison<br>Approximate as of 6/2011</th>
+            </tr>
+            <tr>
+                <th># of humps</th>
+                <th>Indigenous region</th>
+                <th>Spits?</th>
+                <th>Produces wool?</th>
+            </tr>
+            <tr>
+                <td>1</td>
+                <td>Arabian Peninsula</td>
+                <td>Yes</td>
+                <td>Yes</td>
+            </tr>
+            <tr>
+                <td><b>Camels (bactrian)</b></td>
+                <td>2</td>
+                <td>Africa/Asia</td>
+                <td>Yes</td>
+                <td>Yes</td>
+            </tr>
+            <tr>
+                <td><b>Llamas</b></td>
+                <td>1</td>
+                <td>Andes Mountains</td>
+                <td>Yes</td>
+                <td>Yes</td>
+            </tr>
+        </table>
+    </div>
+
+</body>
+</html>
