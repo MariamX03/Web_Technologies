@@ -1,5 +1,6 @@
 from django.shortcuts import render
 from django.http import HttpResponse
+from .models import Book
 
 
 def index(request):
@@ -36,6 +37,11 @@ def listing_view(request):
     return render(request, 'bookmodule/listing.html')
 
 def tables_view(request):
+    mybook = Book(title='me and my brother', author='J.Humble', price=120.0, edition=3)
+    mybook.save()
+    
+    Book.objects.create(title='Clean Code', author='Robert Martin', price=20.0, edition=2)
+    
     return render(request, 'bookmodule/tables.html')
 
 def search(request):
@@ -62,3 +68,16 @@ def __getBooksList():
     book2 = {'id':56788765,'title':'سوار امي', 'author':'علي جابر الفيفي'}
     book3 = {'id':43211234, 'title':'مختصر السيرة النبوية', 'author':'محمد الصوياني'}
     return [book1, book2, book3]
+
+
+def simple_query(request): 
+    mybooks=Book.objects.filter(title__icontains='quis') # <- multiple objects 
+    return render(request, 'bookmodule/bookList.html', {'books':mybooks}) 
+
+
+def lookup_query(request): 
+    mybooks=books=Book.objects.filter(author__isnull = False).filter(title__icontains='and').filter(edition__gte = 2).exclude(price__lte = 100)[:10] 
+    if len(mybooks)>=1: 
+        return render(request, 'bookmodule/bookList.html', {'books':mybooks}) 
+    else: 
+        return render(request, 'bookmodule/index.html') 
