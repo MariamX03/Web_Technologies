@@ -1,0 +1,25 @@
+{% extends "layouts/base.html" %}
+
+{% block content %}
+    <h2>عدد الطلاب في كل مدينة:</h2>
+    <table border="1">
+        <thead>
+            <tr>
+                <th>المدينة</th>
+                <th>عدد الطلاب</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for city in cities %}
+            <tr>
+                <td>{{ city.city }}</td>
+                <td>{{ city.num_students }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="2">لا توجد مدن أو طلاب مسجلين حالياً.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endblock content %}

@@ -1,7 +1,7 @@
 from django.shortcuts import render
 from django.http import HttpResponse
-from .models import Book
-
+from .models import Book, Address, Student
+from django.db.models import Q, Sum, Avg, Max, Min, Count
 
 def index(request):
     return render(request, "bookmodule/index.html")
@@ -81,3 +81,66 @@ def lookup_query(request):
         return render(request, 'bookmodule/bookList.html', {'books':mybooks}) 
     else: 
         return render(request, 'bookmodule/index.html') 
+
+
+def task1_view(request):
+    # للبحث عن الكتب اللي سعرها أقل من أو يساوي 50
+    mybooks = Book.objects.filter(Q(price__lte=50))
+    
+    return render(request, 'bookmodule/bookList.html', {'books': mybooks})
+
+
+def task2_view(request):
+    # الشروط المطلوبة:
+    # 1. (الطبعة أكبر من 2) - شرط إجباري
+    # 2. (title يحتوي 'qu') OR (author يحتوي 'qu') - أحد هذين الشرطين
+    mybooks = Book.objects.filter(
+        Q(edition__gt=2) & (Q(title__icontains='qu') | Q(author__icontains='qu'))
+    )
+    return render(request, 'bookmodule/bookList.html', {'books': mybooks})
+
+
+def task3_view(request):
+    # الشروط المطلوبة (العكس)
+    mybooks = Book.objects.filter(
+        ~Q(edition__gt=2) & (~Q(title__icontains='qu') | ~Q(author__icontains='qu'))
+    )
+    return render(request, 'bookmodule/bookList.html', {'books': mybooks})
+
+
+def task4_view(request):
+    # ترتيب الكتب حسب العنوان تصاعدياً
+    mybooks = Book.objects.all().order_by('title')
+    return render(request, 'bookmodule/bookList.html', {'books': mybooks})
+
+
+def task5_view(request):
+    # حساب الإحصائيات لجميع الكتب
+    stats = Book.objects.aggregate(
+        total_books=Count('id'),
+        total_price=Sum('price'),
+        avg_price=Avg('price'),
+        max_price=Max('price'),
+        min_price=Min('price')
+    )
+    return render(request, 'bookmodule/Lab8_task5.html', {'stats': stats})
+
+
+
+def add_students_data(request):
+    city1, created = Address.objects.get_or_create(city='Buraydah')
+    city2, created = Address.objects.get_or_create(city='Riyadh')
+    
+    Student.objects.create(name='Student 1', age=20, address=city1)
+    Student.objects.create(name='Student 2', age=20, address=city2)
+    Student.objects.create(name='Student 3', age=20, address=city2)
+    Student.objects.create(name='Student 4', age=20, address=city1)
+    Student.objects.create(name='Student 5', age=20, address=city1)
+    
+    return HttpResponse("تمت الإضافة")
+
+
+
+def student_count_by_city(request):
+    cities = Address.objects.annotate(num_students=Count('student'))
+    return render(request, 'bookmodule/city_students.html', {'cities': cities})

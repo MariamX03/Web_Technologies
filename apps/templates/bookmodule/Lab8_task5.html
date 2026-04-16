@@ -1,0 +1,11 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+    <h2>إحصائيات المكتبة:</h2>
+    <ul>
+        <li>عدد الكتب الإجمالي: {{ stats.total_books }}</li>
+        <li>مجموع أسعار الكتب: {{ stats.total_price }}</li>
+        <li>متوسط السعر: {{ stats.total_price|divisibleby:stats.total_books }} {{ stats.avg_price|floatformat:2 }} </li>
+        <li>أعلى سعر: {{ stats.max_price }}</li>
+        <li>أقل سعر: {{ stats.min_price }}</li>
+    </ul>
+{% endblock content %}
