@@ -25,6 +25,13 @@ urlpatterns = [
     path('lab8/add_data/', views.add_students_data),
     path('lab8/task7/', views.student_count_by_city, name='books.lab8.task7'),
     
+    path('import_csv/', views.import_books_from_csv),
 
+    path('lab9/task1/', views.lab9_task1, name='books.lab9.task1'),
+    path('lab9/task2/', views.lab9_task2, name='books.lab9.task2'),
+    path('lab9/task3/', views.lab9_task3, name='books.lab9.task3'),
+    path('lab9/task4/', views.lab9_task4, name='books.lab9.task4'),
+    path('lab9/task5/', views.lab9_task5, name='books.lab9.task5'),
+    path('lab9/task6/', views.lab9_task6, name='books.lab9.task6'),
 
 ]

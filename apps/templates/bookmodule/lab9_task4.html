@@ -1,0 +1,36 @@
+{% extends "layouts/base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Average, lowest, and highest book prices per publisher</h2>
+    
+    <table class="table table-bordered table-hover">
+        <thead class="table-info text-center">
+            <tr>
+                <th>Publisher's name</th>
+                <th>Avg</th>
+                <th>Min</th>
+                <th>Max</th>
+            </tr>
+        </thead>
+        <tbody class="text-center">
+            {% for pub in publishers %}
+            <tr>
+                <td class="text-start">{{ pub.name }}</td>
+                <td>
+                    {% if pub.avg_price %}
+                        {{ pub.avg_price|floatformat:2 }} SAR
+                    {% else %} - {% endif %}
+                </td>
+                <td class="text-success">
+                    {% if pub.min_price %}{{ pub.min_price }} SAR{% else %} - {% endif %}
+                </td>
+                <td class="text-danger">
+                    {% if pub.max_price %}{{ pub.max_price }} SAR{% else %} - {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

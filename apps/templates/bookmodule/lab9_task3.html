@@ -1,0 +1,30 @@
+{% extends "layouts/base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>The oldest book for every publisher</h2>
+    
+    <table class="table table-striped table-bordered">
+        <thead class="table-warning">
+            <tr>
+                <th>Publisher's name</th>
+                <th>Oldest Publication</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for pub in publishers %}
+            <tr>
+                <td>{{ pub.name }}</td>
+                <td>
+                    {% if pub.oldest_book_date %}
+                        <strong>{{ pub.oldest_book_date|date:"Y-m-d" }}</strong>
+                    {% else %}
+                        <span class="text-muted">No book data</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

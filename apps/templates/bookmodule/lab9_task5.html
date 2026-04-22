@@ -1,0 +1,32 @@
+{% extends "layouts/base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Publishers and statistics on highly rated books</h2>
+    
+    <table class="table table-bordered table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>Publisher's name</th>
+                <th>Books with rate >= 4</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for pub in publishers %}
+            <tr>
+                <td>{{ pub.name }}</td>
+                <td>
+                    {% if pub.high_rated_count > 0 %}
+                        <span class="badge bg-success" style="font-size: 1.1em;">
+                            {{ pub.high_rated_count }}
+                        </span>
+                    {% else %}
+                        <span class="badge bg-secondary">No reviewed books</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "layouts/base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Price > 50 Saudi Riyals and quantity is between 1 and 4 pieces per publisher</h2>
+
+    <table class="table table-bordered">
+        <thead class="table-danger">
+            <tr>
+                <th>Publisher's name</th>
+                <th>Number of books</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for pub in publishers %}
+            <tr>
+                <td>{{ pub.name }}</td>
+                <td>
+                    {% if pub.filtered_books_count > 0 %}
+                        <span class="badge bg-danger" style="font-size: 1.1em;">
+                            {{ pub.filtered_books_count }} 
+                        </span>
+                    {% else %}
+                        <span class="text-muted">There are no books</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
+
