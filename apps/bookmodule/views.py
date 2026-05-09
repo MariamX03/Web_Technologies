@@ -1,11 +1,13 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect, get_object_or_404
 from django.http import HttpResponse
-from .models import Address, Student, Publisher, Author, Book
+from .models import Address, Student, Publisher, Author, Book, Student2, Address2
 from django.db.models import Q, Sum, Avg, Max, Min, Count
 import datetime
 import os, csv, random
 from django.conf import settings
 from dateutil import parser
+from django import forms
+from .Form import BookForm
 
 def index(request):
     return render(request, "bookmodule/index.html")
@@ -169,17 +171,42 @@ def task5_view(request):
 
 
 def add_students_data(request):
-    city1, created = Address.objects.get_or_create(city='Buraydah')
-    city2, created = Address.objects.get_or_create(city='Riyadh')
-    
-    Student.objects.create(name='Student 1', age=20, address=city1)
-    Student.objects.create(name='Student 2', age=20, address=city2)
-    Student.objects.create(name='Student 3', age=20, address=city2)
-    Student.objects.create(name='Student 4', age=20, address=city1)
-    Student.objects.create(name='Student 5', age=20, address=city1)
-    
-    return HttpResponse("تمت الإضافة")
+    cities = ['Buraydah', 'Riyadh', 'Jeddah', 'Dammam', 'Unaizah']
+    city_objs = [Address.objects.get_or_create(city=c)[0] for c in cities]
 
+    first_names = ['Mariam', 'Sara', 'Noura', 'Hessa', 'Reem', 'Ahmad', 'Ali', 'Omar']
+    last_names = ['Alharbi', 'Al-Otaibi', 'Al-Mutairi', 'Al-Shammari', 'Al-Hamid']
+
+    for _ in range(100):
+        full_name = f"{random.choice(first_names)} {random.choice(last_names)}"
+        random_age = random.randint(18, 25)
+        random_city = random.choice(city_objs)
+        
+        Student.objects.create(
+            name=full_name,
+            age=random_age,
+            address=random_city
+        )
+
+    return HttpResponse("Done")
+
+def add_students_data2(request):
+    cities = ['Buraydah', 'Riyadh', 'Jeddah', 'Dammam']
+    addr_objs = []
+    for c in cities:
+        obj, created = Address2.objects.get_or_create(city=c)
+        addr_objs.append(obj)
+
+    s1, created = Student2.objects.get_or_create(name="Mariam Alharbi", age=22)
+    s1.addresses.add(addr_objs[0], addr_objs[1])
+
+    s2, created = Student2.objects.get_or_create(name="Sara Al-Otaibi", age=21)
+    s2.addresses.add(addr_objs[1], addr_objs[2], addr_objs[3])
+
+    s3, created = Student2.objects.get_or_create(name="Noura Al-Mutairi", age=23)
+    s3.addresses.add(addr_objs[0])
+
+    return HttpResponse("Done")
 
 
 def student_count_by_city(request):
@@ -287,3 +314,89 @@ def lab9_task6(request):
     
     return render(request, 'bookmodule/lab9_task6.html', {'publishers': publishers})
 
+
+
+
+#lab 10
+
+# Task 1
+def lab9_p1_listbooks(request):
+    books = Book.objects.all()
+    return render(request, 'bookmodule/lab9_p1_list.html', {'books': books})
+
+# Task 2
+def lab9_p1_addbook(request):
+    if request.method == 'POST':
+        t = request.POST.get('title')
+        p = request.POST.get('price')
+        q = request.POST.get('quantity')
+        pd = request.POST.get('pubdate')
+        rt = request.POST.get('rating')
+        pub_id = request.POST.get('publisher') 
+        publisher = Publisher.objects.get(id=pub_id)
+        
+        Book.objects.create(title=t, price=p, quantity=q, pubdate=pd, rating=rt, publisher=publisher)
+        return redirect('lab9_p1_list')
+    
+    publishers = Publisher.objects.all()
+    return render(request, 'bookmodule/lab9_p1_add.html', {'publishers': publishers})
+
+# Task 3
+def lab9_p1_editbook(request, id):
+    book = get_object_or_404(Book, id=id)
+    if request.method == 'POST':
+        book.title = request.POST.get('title')
+        book.price = request.POST.get('price')
+        book.quantity = request.POST.get('quantity')
+        book.pubdate = request.POST.get('pubdate')
+        book.rating = request.POST.get('rating')
+        pub_id = request.POST.get('publisher')
+        book.publisher = Publisher.objects.get(id=pub_id)
+        book.save()
+        return redirect('lab9_p1_list')
+        
+    publishers = Publisher.objects.all()
+    return render(request, 'bookmodule/lab9_p1_edit.html', {'book': book, 'publishers': publishers})
+
+# Task 4
+def lab9_p1_deletebook(request, id):
+    book = get_object_or_404(Book, id=id)
+    book.delete()
+    return redirect('lab9_p1_list')
+
+
+
+
+
+
+# Task 1.2
+def lab9_p2_listbooks(request):
+    books = Book.objects.all()
+    return render(request, 'bookmodule/lab9_p2_list.html', {'books': books})
+
+# Task 2.2
+def lab9_p2_addbook(request):
+    form = BookForm()
+    if request.method == 'POST':
+        form = BookForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect('lab9_p2_list')
+    return render(request, 'bookmodule/lab9_p2_add.html', {'form': form})
+
+# Task 3.2
+def lab9_p2_editbook(request, id):
+    book = get_object_or_404(Book, id=id)
+    form = BookForm(instance=book)
+    if request.method == 'POST':
+        form = BookForm(request.POST, instance=book)
+        if form.is_valid():
+            form.save()
+            return redirect('lab9_p2_list')
+    return render(request, 'bookmodule/lab9_p2_edit.html', {'form': form})
+
+# Task 4.2
+def lab9_p2_deletebook(request, id):
+    book = get_object_or_404(Book, id=id)
+    book.delete()
+    return redirect('lab9_p2_list')

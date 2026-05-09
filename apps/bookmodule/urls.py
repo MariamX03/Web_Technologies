@@ -23,6 +23,7 @@ urlpatterns = [
     path('lab8/task5/', views.task5_view, name='books.lab8.task5'),
 
     path('lab8/add_data/', views.add_students_data),
+    path('lab8/add_data2/', views.add_students_data2),
     path('lab8/task7/', views.student_count_by_city, name='books.lab8.task7'),
     
     path('import_csv/', views.import_books_from_csv),
@@ -34,4 +35,15 @@ urlpatterns = [
     path('lab9/task5/', views.lab9_task5, name='books.lab9.task5'),
     path('lab9/task6/', views.lab9_task6, name='books.lab9.task6'),
 
+    # Part 1
+    path('lab9_part1/listbooks', views.lab9_p1_listbooks, name='lab9_p1_list'),
+    path('lab9_part1/addbook', views.lab9_p1_addbook, name='lab9_p1_add'),
+    path('lab9_part1/editbook/<int:id>', views.lab9_p1_editbook, name='lab9_p1_edit'),
+    path('lab9_part1/deletebook/<int:id>', views.lab9_p1_deletebook, name='lab9_p1_delete'),
+
+    # Part 2
+    path('lab9_part2/listbooks', views.lab9_p2_listbooks, name='lab9_p2_list'),
+    path('lab9_part2/addbook', views.lab9_p2_addbook, name='lab9_p2_add'),
+    path('lab9_part2/editbook/<int:id>', views.lab9_p2_editbook, name='lab9_p2_edit'),
+    path('lab9_part2/deletebook/<int:id>', views.lab9_p2_deletebook, name='lab9_p2_delete'),
 ]

@@ -1,0 +1,30 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+<div class="container mt-4">
+    <h2>قائمة الكتب (Part 1 - Manual)</h2>
+    <a href="{% url 'lab9_p1_add' %}" class="btn btn-primary mb-3">إضافة كتاب جديد</a>
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>العنوان</th>
+                <th>السعر</th>
+                <th>الكمية</th>
+                <th>العمليات</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for book in books %}
+            <tr>
+                <td>{{ book.title }}</td>
+                <td>{{ book.price }}</td>
+                <td>{{ book.quantity }}</td>
+                <td>
+                    <a href="{% url 'lab9_p1_edit' book.id %}" class="btn btn-warning btn-sm">تعديل</a>
+                    <a href="{% url 'lab9_p1_delete' book.id %}" class="btn btn-danger btn-sm" onclick="return confirm('متأكد؟')">حذف</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

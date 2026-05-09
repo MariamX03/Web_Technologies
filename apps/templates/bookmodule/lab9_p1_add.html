@@ -1,0 +1,38 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+<div class="container mt-4">
+    <h3>إضافة كتاب جديد (يدوي)</h3>
+    <form method="post" class="border p-4">
+        {% csrf_token %}
+        <div class="mb-3">
+            <label>عنوان الكتاب:</label>
+            <input type="text" name="title" class="form-control" required>
+        </div>
+        <div class="mb-3">
+            <label>السعر:</label>
+            <input type="number" step="0.01" name="price" class="form-control" required>
+        </div>
+        <div class="mb-3">
+            <label>الكمية:</label>
+            <input type="number" name="quantity" class="form-control" required>
+        </div>
+        <div class="mb-3">
+            <label>تاريخ النشر:</label>
+            <input type="date" name="pubdate" class="form-control" required>
+        </div>
+        <div class="mb-3">
+            <label>التقييم (1-5):</label>
+            <input type="number" name="rating" class="form-control" min="1" max="5">
+        </div>
+        <div class="mb-3">
+            <label>الناشر:</label>
+            <select name="publisher" class="form-control">
+                {% for pub in publishers %}
+                <option value="{{ pub.id }}">{{ pub.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <button type="submit" class="btn btn-success">حفظ الكتاب</button>
+    </form>
+</div>
+{% endblock %}

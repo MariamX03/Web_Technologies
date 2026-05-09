@@ -1,0 +1,26 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+<div class="container mt-4">
+    <h3>تعديل الكتاب: {{ book.title }}</h3>
+    <form method="post" class="border p-4">
+        {% csrf_token %}
+        <div class="mb-3">
+            <label>العنوان:</label>
+            <input type="text" name="title" value="{{ book.title }}" class="form-control">
+        </div>
+        <div class="mb-3">
+            <label>السعر:</label>
+            <input type="number" name="price" value="{{ book.price }}" class="form-control">
+        </div>
+        <div class="mb-3">
+            <label>الناشر:</label>
+            <select name="publisher" class="form-control">
+                {% for pub in publishers %}
+                <option value="{{ pub.id }}" {% if pub.id == book.publisher.id %}selected{% endif %}>{{ pub.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <button type="submit" class="btn btn-warning">تحديث البيانات</button>
+    </form>
+</div>
+{% endblock %}
