@@ -1,0 +1,60 @@
+{% extends "layouts/base.html" %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-7">
+            <div class="card shadow-lg border-0">
+                <div class="card-header bg-primary text-white p-3">
+                    <h4 class="mb-0">update (Task 2)</h4>
+                </div>
+                <div class="card-body p-4">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">name :</label>
+                            {{ form.name }}
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">age :</label>
+                            {{ form.age }}
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">update address (You can choose more than one city):</label>
+                            <div class="p-3 border rounded bg-light overflow-auto" style="max-height: 200px;">
+                                {{ form.addresses }}
+                            </div>
+                            <small class="text-muted">The selected cities are the cities currently associated with this student.</small>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{% url 'lab11_task2_list' %}" class="btn btn-outline-secondary me-md-2">cancle</a>
+                            <button type="submit" class="btn btn-primary px-4">update</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* تنسيق قائمة مربعات الاختيار لتظهر بشكل مرتب عمودياً */
+    ul#id_addresses {
+        list-style-type: none;
+        padding-left: 0;
+        margin-bottom: 0;
+    }
+    ul#id_addresses li {
+        margin-bottom: 8px;
+        font-size: 1.1em;
+    }
+    ul#id_addresses input[type="checkbox"] {
+        margin-left: 10px;
+        transform: scale(1.2);
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "layouts/base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4 text-center">books coves</h2>
+    
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+        {% for cover in covers %}
+        <div class="col">
+            <div class="card h-100 shadow-sm">
+                <img src="{{ cover.image.url }}" 
+                     class="card-img-top" 
+                     alt="{{ cover.title }}" 
+                     style="height: 250px; object-fit: cover;">
+                
+                <div class="card-body text-center">
+                    <h5 class="card-title">{{ cover.title }}</h5>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <p class="text-center text-muted">no covers</p>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="text-center mt-5">
+        <a href="{% url 'books.lab11.task3.upload' %}" class="btn btn-primary">new cover</a>
+    </div>
+</div>
+{% endblock %}

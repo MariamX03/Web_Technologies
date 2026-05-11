@@ -1,0 +1,42 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+<div class="container mt-4">
+    <h3>(Task 2)</h3>
+    
+    <form method="post" class="card p-3 mb-4 shadow-sm">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn btn-primary">إضافة طالب</button>
+    </form>
+
+    <table class="table table-bordered table-striped">
+        <thead>
+            <tr>
+                <th>name</th>
+                <th>age</th>
+                <th>address</th>
+                <th>procedures</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for s in students %}
+            <tr>
+                <td>{{ s.name }}</td>
+                <td>{{ s.age }}</td>
+                <td>
+                    {% for addr in s.addresses.all %}
+                        <span class="badge bg-info text-dark">{{ addr.city }}</span>
+                    {% empty %}
+                        <small class="text-muted">no address</small>
+                    {% endfor %}
+                </td>
+                <td>
+                    <a href="{% url 'lab11_task2_update' s.pk %}" class="btn btn-warning btn-sm">update</a>
+                    <a href="{% url 'lab11_task2_delete' s.pk %}" class="btn btn-danger btn-sm">delete</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

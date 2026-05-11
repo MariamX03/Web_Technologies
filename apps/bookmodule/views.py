@@ -1,28 +1,35 @@
 from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
+from django.contrib.auth import login, logout
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse
-from .models import Address, Student, Publisher, Author, Book, Student2, Address2
+from .models import Address, Student, Publisher, Author, Book, Student2, Address2, BookCover
 from django.db.models import Q, Sum, Avg, Max, Min, Count
 import datetime
 import os, csv, random
 from django.conf import settings
 from dateutil import parser
-from django import forms
-from .Form import BookForm
+from .Form import BookForm, StudentForm, Student2Form, BookCoverForm
 
+@login_required(login_url='books.lab12.login')
 def index(request):
     return render(request, "bookmodule/index.html")
  
+@login_required(login_url='books.lab12.login')
 def list_books(request):
     return render(request, 'bookmodule/list_books.html')
  
+@login_required(login_url='books.lab12.login')
 def viewbook(request, bookId):
     return render(request, 'bookmodule/one_book.html')
  
+@login_required(login_url='books.lab12.login')
 def aboutus(request):
     return render(request, 'bookmodule/aboutus.html')
 
 
-
+@login_required(login_url='books.lab12.login')
 def viewbook(request, bookId):
     book1 = {'id':123, 'title':'Continuous Delivery', 'author':'J.Humble and D.Farley'}
     book2 = {'id':456, 'title':'Secrets of Reverse Engineering', 'author':'E. Eilam'}
@@ -32,61 +39,52 @@ def viewbook(request, bookId):
     context = {'book':targetBook} 
     return render(request, 'bookmodule/show.html', context)
 
-
+@login_required(login_url='books.lab12.login')
 def links_view(request):
     return render(request, 'bookmodule/links.html')
 
+@login_required(login_url='books.lab12.login')
 def formatting_view(request):
     return render(request, 'bookmodule/formatting.html')
 
+@login_required(login_url='books.lab12.login')
 def listing_view(request):
     return render(request, 'bookmodule/listing.html')
 
+@login_required(login_url='books.lab12.login')
 def tables_view(request):
-    # 1. تنظيف البيانات القديمة (اختياري لضمان عدم التكرار كلما حدثتِ الصفحة)
     Book.objects.all().delete()
     Author.objects.all().delete()
     Publisher.objects.all().delete()
 
-    # 2. إنشاء ناشرين من مناطق مختلفة
     p1 = Publisher.objects.create(name='Jarir Bookstore', location='Riyadh')
     p2 = Publisher.objects.create(name='Obeikan', location='Jeddah')
     p3 = Publisher.objects.create(name='Oxford Press', location='London')
 
-    # 3. إنشاء مؤلفين بتواريخ ميلاد مختلفة
     a1 = Author.objects.create(name='Ali Al-Faifi', DOB=datetime.date(1980, 5, 20))
     a2 = Author.objects.create(name='Robert Martin', DOB=datetime.date(1952, 1, 1))
     a3 = Author.objects.create(name='J. Humble', DOB=datetime.date(1975, 3, 15))
     a4 = Author.objects.create(name='Mariam Alharbi', DOB=datetime.date(2000, 1, 1))
 
-    # 4. إنشاء مجموعة متنوعة من الكتب
-    # كتاب 1: سعر مرتفع، تقييم عالٍ، ناشر جرير
-    b1 = Book.objects.create(title='Clean Code', price=150.0, quantity=10, 
-                             pubdate=datetime.datetime(2023, 1, 10), rating=5, publisher=p1)
+    b1 = Book.objects.create(title='Clean Code', price=150.0, quantity=10,pubdate=datetime.datetime(2023, 1, 10), rating=5, publisher=p1)
     b1.authors.add(a2)
 
-    # كتاب 2: سعر متوسط، مؤلفين اثنين، ناشر العبيكان
     b2 = Book.objects.create(title='Continuous Delivery', price=120.0, quantity=5, 
                              pubdate=datetime.datetime(2022, 5, 20), rating=4, publisher=p2)
     b2.authors.add(a2, a3)
 
-    # كتاب 3: سعر رخيص، كمية كبيرة، ناشر أكسفورد
-    b3 = Book.objects.create(title='Python Basics', price=45.0, quantity=50, 
-                             pubdate=datetime.datetime(2024, 2, 15), rating=3, publisher=p3)
+    b3 = Book.objects.create(title='Python Basics', price=45.0, quantity=50, pubdate=datetime.datetime(2024, 2, 15), rating=3, publisher=p3)
     b3.authors.add(a4)
 
-    # كتاب 4: كتاب تقني متقدم، سعر متوسط
-    b4 = Book.objects.create(title='Django Web Tech', price=85.0, quantity=20, 
-                             pubdate=datetime.datetime(2024, 4, 1), rating=5, publisher=p1)
+    b4 = Book.objects.create(title='Django Web Tech', price=85.0, quantity=20, pubdate=datetime.datetime(2024, 4, 1), rating=5, publisher=p1)
     b4.authors.add(a1, a4)
 
-    # كتاب 5: طبعة قديمة وسعر رخيص جداً
-    b5 = Book.objects.create(title='Old Java Guide', price=30.0, quantity=2, 
-                             pubdate=datetime.datetime(2015, 11, 30), rating=2, publisher=p2)
+    b5 = Book.objects.create(title='Old Java Guide', price=30.0, quantity=2, pubdate=datetime.datetime(2015, 11, 30), rating=2, publisher=p2)
     b5.authors.add(a2)
 
     return render(request, 'bookmodule/tables.html')
 
+@login_required(login_url='books.lab12.login')
 def search(request):
     if request.method == "POST":
         string = request.POST.get('keyword').lower()
@@ -106,18 +104,19 @@ def search(request):
     
     return render(request, 'bookmodule/search.html')
 
+@login_required(login_url='books.lab12.login')
 def __getBooksList():
     book1 = {'id':12344321, 'title':'الرجل النبيل', 'author':'علي جابرالفيفي'}
     book2 = {'id':56788765,'title':'سوار امي', 'author':'علي جابر الفيفي'}
     book3 = {'id':43211234, 'title':'مختصر السيرة النبوية', 'author':'محمد الصوياني'}
     return [book1, book2, book3]
 
-
+@login_required(login_url='books.lab12.login')
 def simple_query(request): 
     mybooks=Book.objects.filter(title__icontains='quis') # <- multiple objects 
     return render(request, 'bookmodule/bookList.html', {'books':mybooks}) 
 
-
+@login_required(login_url='books.lab12.login')
 def lookup_query(request): 
     mybooks=books=Book.objects.filter(author__isnull = False).filter(title__icontains='and').filter(edition__gte = 2).exclude(price__lte = 100)[:10] 
     if len(mybooks)>=1: 
@@ -125,40 +124,32 @@ def lookup_query(request):
     else: 
         return render(request, 'bookmodule/index.html') 
 
-
+@login_required(login_url='books.lab12.login')
 def task1_view(request):
-    # للبحث عن الكتب اللي سعرها أقل من أو يساوي 50
     mybooks = Book.objects.filter(Q(price__lte=50))
-    
     return render(request, 'bookmodule/bookList.html', {'books': mybooks})
 
-
+@login_required(login_url='books.lab12.login')
 def task2_view(request):
-    # الشروط المطلوبة:
-    # 1. (الطبعة أكبر من 2) - شرط إجباري
-    # 2. (title يحتوي 'qu') OR (author يحتوي 'qu') - أحد هذين الشرطين
     mybooks = Book.objects.filter(
         Q(edition__gt=2) & (Q(title__icontains='qu') | Q(author__icontains='qu'))
     )
     return render(request, 'bookmodule/bookList.html', {'books': mybooks})
 
-
+@login_required(login_url='books.lab12.login')
 def task3_view(request):
-    # الشروط المطلوبة (العكس)
     mybooks = Book.objects.filter(
         ~Q(edition__gt=2) & (~Q(title__icontains='qu') | ~Q(author__icontains='qu'))
     )
     return render(request, 'bookmodule/bookList.html', {'books': mybooks})
 
-
+@login_required(login_url='books.lab12.login')
 def task4_view(request):
-    # ترتيب الكتب حسب العنوان تصاعدياً
     mybooks = Book.objects.all().order_by('title')
     return render(request, 'bookmodule/bookList.html', {'books': mybooks})
 
-
+@login_required(login_url='books.lab12.login')
 def task5_view(request):
-    # حساب الإحصائيات لجميع الكتب
     stats = Book.objects.aggregate(
         total_books=Count('id'),
         total_price=Sum('price'),
@@ -169,7 +160,7 @@ def task5_view(request):
     return render(request, 'bookmodule/Lab8_task5.html', {'stats': stats})
 
 
-
+@login_required(login_url='books.lab12.login')
 def add_students_data(request):
     cities = ['Buraydah', 'Riyadh', 'Jeddah', 'Dammam', 'Unaizah']
     city_objs = [Address.objects.get_or_create(city=c)[0] for c in cities]
@@ -190,6 +181,7 @@ def add_students_data(request):
 
     return HttpResponse("Done")
 
+@login_required(login_url='books.lab12.login')
 def add_students_data2(request):
     cities = ['Buraydah', 'Riyadh', 'Jeddah', 'Dammam']
     addr_objs = []
@@ -209,19 +201,19 @@ def add_students_data2(request):
     return HttpResponse("Done")
 
 
+@login_required(login_url='books.lab12.login')
 def student_count_by_city(request):
     cities = Address.objects.annotate(num_students=Count('student'))
     return render(request, 'bookmodule/city_students.html', {'cities': cities})
 
 
+@login_required(login_url='books.lab12.login')
 def import_books_from_csv(request):
-    # 1. تحديد مسار ملف الـ CSV (يجب أن يكون بجانب ملف manage.py)
     file_path = os.path.join(settings.BASE_DIR, 'books_data.csv')
     
     if not os.path.exists(file_path):
         return HttpResponse("خطأ: ملف 'books_data.csv' غير موجود في مجلد المشروع الرئيسي.")
 
-    # 2. جلب كل الناشرين والمؤلفين الموجودين في قاعدة البيانات حالياً
     all_publishers = list(Publisher.objects.all())
     all_authors = list(Author.objects.all())
 
@@ -232,11 +224,9 @@ def import_books_from_csv(request):
     with open(file_path, mode='r', encoding='utf-8') as file:
         reader = csv.DictReader(file)
         for row in reader:
-            # اختيار ناشر عشوائي ومؤلف عشوائي لكل كتاب
             random_publisher = random.choice(all_publishers)
             random_author = random.choice(all_authors)
 
-            # إنشاء الكتاب بناءً على أعمدة ملف CSV
             book = Book.objects.create(
                 title=row['title'],
                 price=int(row['price']),
@@ -246,10 +236,8 @@ def import_books_from_csv(request):
                 publisher=random_publisher
             )
             
-            # ربط الكتاب بالمؤلف (علاقة Many-to-Many)
             book.authors.add(random_author)
             
-            # (اختياري) إضافة مؤلف ثانٍ عشوائي لبعض الكتب لزيادة تنوع البيانات
             if count % 3 == 0:
                 another_author = random.choice(all_authors)
                 if another_author != random_author:
@@ -259,6 +247,7 @@ def import_books_from_csv(request):
 
     return HttpResponse(f"Done")
 
+@login_required(login_url='books.lab12.login')
 def lab9_task1(request):
     total_quantity = Book.objects.aggregate(total=Sum('quantity'))['total']
     books = Book.objects.all()
@@ -276,17 +265,20 @@ def lab9_task1(request):
     })
 
 
+@login_required(login_url='books.lab12.login')
 def lab9_task2(request):
     publishers = Publisher.objects.annotate(total_stock=Sum('book__quantity'))
     
     return render(request, 'bookmodule/lab9_task2.html', {'publishers': publishers})
 
 
+@login_required(login_url='books.lab12.login')
 def lab9_task3(request):
     publishers = Publisher.objects.annotate(oldest_book_date=Min('book__pubdate'))
-    
     return render(request, 'bookmodule/lab9_task3.html', {'publishers': publishers})
 
+
+@login_required(login_url='books.lab12.login')
 def lab9_task4(request):
     publishers = Publisher.objects.annotate(
         avg_price=Avg('book__price'),
@@ -297,13 +289,15 @@ def lab9_task4(request):
     return render(request, 'bookmodule/lab9_task4.html', {'publishers': publishers})
 
 
+@login_required(login_url='books.lab12.login')
 def lab9_task5(request):
     publishers = Publisher.objects.annotate(
         high_rated_count=Count('book', filter=Q(book__rating__gte=4))
     )
-    
     return render(request, 'bookmodule/lab9_task5.html', {'publishers': publishers})
 
+
+@login_required(login_url='books.lab12.login')
 def lab9_task6(request):
     publishers = Publisher.objects.annotate(
         filtered_books_count=Count(
@@ -311,7 +305,6 @@ def lab9_task6(request):
             filter=Q(book__price__gt=50) & Q(book__quantity__lt=5) & Q(book__quantity__gte=1)
         )
     )
-    
     return render(request, 'bookmodule/lab9_task6.html', {'publishers': publishers})
 
 
@@ -320,11 +313,13 @@ def lab9_task6(request):
 #lab 10
 
 # Task 1
+@login_required(login_url='books.lab12.login')
 def lab9_p1_listbooks(request):
     books = Book.objects.all()
     return render(request, 'bookmodule/lab9_p1_list.html', {'books': books})
 
 # Task 2
+@login_required(login_url='books.lab12.login')
 def lab9_p1_addbook(request):
     if request.method == 'POST':
         t = request.POST.get('title')
@@ -342,6 +337,7 @@ def lab9_p1_addbook(request):
     return render(request, 'bookmodule/lab9_p1_add.html', {'publishers': publishers})
 
 # Task 3
+@login_required(login_url='books.lab12.login')
 def lab9_p1_editbook(request, id):
     book = get_object_or_404(Book, id=id)
     if request.method == 'POST':
@@ -359,6 +355,7 @@ def lab9_p1_editbook(request, id):
     return render(request, 'bookmodule/lab9_p1_edit.html', {'book': book, 'publishers': publishers})
 
 # Task 4
+@login_required(login_url='books.lab12.login')
 def lab9_p1_deletebook(request, id):
     book = get_object_or_404(Book, id=id)
     book.delete()
@@ -370,11 +367,13 @@ def lab9_p1_deletebook(request, id):
 
 
 # Task 1.2
+@login_required(login_url='books.lab12.login')
 def lab9_p2_listbooks(request):
     books = Book.objects.all()
     return render(request, 'bookmodule/lab9_p2_list.html', {'books': books})
 
 # Task 2.2
+@login_required(login_url='books.lab12.login')
 def lab9_p2_addbook(request):
     form = BookForm()
     if request.method == 'POST':
@@ -385,6 +384,7 @@ def lab9_p2_addbook(request):
     return render(request, 'bookmodule/lab9_p2_add.html', {'form': form})
 
 # Task 3.2
+@login_required(login_url='books.lab12.login')
 def lab9_p2_editbook(request, id):
     book = get_object_or_404(Book, id=id)
     form = BookForm(instance=book)
@@ -396,7 +396,128 @@ def lab9_p2_editbook(request, id):
     return render(request, 'bookmodule/lab9_p2_edit.html', {'form': form})
 
 # Task 4.2
+@login_required(login_url='books.lab12.login')
 def lab9_p2_deletebook(request, id):
     book = get_object_or_404(Book, id=id)
     book.delete()
     return redirect('lab9_p2_list')
+
+
+#lab 11
+# Task 1
+#add
+@login_required(login_url='books.lab12.login')
+def student_list(request):
+    students = Student.objects.all()
+    form = StudentForm()
+    if request.method == 'POST':
+        form = StudentForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect('books.lab11.task1')
+    return render(request, 'bookmodule/lab11_task1.html', {'students': students, 'form': form})
+
+# update
+@login_required(login_url='books.lab12.login')
+def student_update(request, pk):
+    student = get_object_or_404(Student, pk=pk)
+    form = StudentForm(instance=student)
+    if request.method == 'POST':
+        form = StudentForm(request.POST, instance=student)
+        if form.is_valid():
+            form.save()
+            return redirect('books.lab11.task1')
+    return render(request, 'bookmodule/lab11_task1_update.html', {'form': form})
+
+# delete 
+@login_required(login_url='books.lab12.login')
+def student_delete(request, pk):
+    student = get_object_or_404(Student, pk=pk)
+    student.delete()
+    return redirect('books.lab11.task1')
+
+# Task 2
+# add
+@login_required(login_url='books.lab12.login')
+def lab11_task2_list(request):
+    students = Student2.objects.all()
+    form = Student2Form()
+    if request.method == 'POST':
+        form = Student2Form(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect('lab11_task2_list')
+    return render(request, 'bookmodule/lab11_task2.html', {'students': students, 'form': form})
+
+# update
+@login_required(login_url='books.lab12.login')
+def lab11_task2_update(request, pk):
+    student = get_object_or_404(Student2, pk=pk)
+    form = Student2Form(instance=student)
+    if request.method == 'POST':
+        form = Student2Form(request.POST, instance=student)
+        if form.is_valid():
+            form.save()
+            return redirect('lab11_task2_list')
+    return render(request, 'bookmodule/lab11_task2_update.html', {'form': form})
+
+# delete 
+@login_required(login_url='books.lab12.login')
+def lab11_task2_delete(request, pk):
+    student = get_object_or_404(Student2, pk=pk)
+    student.delete()
+    return redirect('lab11_task2_list')
+
+
+# Task 3
+@login_required(login_url='books.lab12.login')
+def upload_cover(request):
+    if request.method == 'POST':
+        form = BookCoverForm(request.POST, request.FILES)
+        if form.is_valid():
+            form.save()
+            return redirect('books.lab11.task3.list')
+    else:
+        form = BookCoverForm()
+    return render(request, 'bookmodule/upload_cover.html', {'form': form})
+
+@login_required(login_url='books.lab12.login')
+def cover_list(request):
+    covers = BookCover.objects.all()
+    return render(request, 'bookmodule/cover_list.html', {'covers': covers})
+
+
+# Task 1: Register
+def register_user(request):
+    if request.method == 'POST':
+        form = UserCreationForm(request.POST)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Sign in successful. You can now log in.') # Task 5
+            return redirect('books.lab12.login')
+        else:
+            messages.error(request, 'Registration failed. Please verify your information.') # Task 5
+    else:
+        form = UserCreationForm()
+    return render(request, 'usermodule/lab12_register.html', {'form': form})
+
+# Task 2: Login
+def login_user(request):
+    if request.method == 'POST':
+        form = AuthenticationForm(request, data=request.POST)
+        if form.is_valid():
+            user = form.get_user()
+            login(request, user)
+            messages.success(request, 'Login successfully') # Task 5
+            return redirect('books.lab11.task1') 
+        else:
+            messages.error(request, 'Incorrect username or password') # Task 5
+    else:
+        form = AuthenticationForm()
+    return render(request, 'usermodule/lab12_login.html', {'form': form})
+
+# Task 4: Logout
+def logout_user(request):
+    logout(request)
+    messages.success(request, 'Log out successfully') # Task 5
+    return redirect('books.lab12.login')

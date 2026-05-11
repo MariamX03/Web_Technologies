@@ -9,7 +9,8 @@
   <link rel="icon" href="{% static 'qu-icon.png' %}">
   <meta charset="UTF-8">
  
-  <link rel="stylesheet" href="{% static 'styles.css' %}"> <!-- include css file -->
+  <link rel="stylesheet" href="{% static 'styles.css' %}">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
  
   {% block stylesheets %}{% endblock stylesheets %}
@@ -17,10 +18,22 @@
 <body>
     
     {% include "includes/header.html" %}
- 
+
+    <div class="container mt-3">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+
     {% block content %} {% endblock content %}
  
     {% include "includes/footer.html" %}
 
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

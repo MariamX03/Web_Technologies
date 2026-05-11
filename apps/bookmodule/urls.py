@@ -46,4 +46,19 @@ urlpatterns = [
     path('lab9_part2/addbook', views.lab9_p2_addbook, name='lab9_p2_add'),
     path('lab9_part2/editbook/<int:id>', views.lab9_p2_editbook, name='lab9_p2_edit'),
     path('lab9_part2/deletebook/<int:id>', views.lab9_p2_deletebook, name='lab9_p2_delete'),
+
+    path('lab11/task1/', views.student_list, name='books.lab11.task1'),
+    path('lab11/task1/update/<int:pk>/', views.student_update, name='books.lab11.task1_update'),
+    path('lab11/task1/delete/<int:pk>/', views.student_delete, name='books.lab11.task1_delete'),
+
+    path('lab11/task2/', views.lab11_task2_list, name='lab11_task2_list'),
+    path('lab11/task2/update/<int:pk>/', views.lab11_task2_update, name='lab11_task2_update'),
+    path('lab11/task2/delete/<int:pk>/', views.lab11_task2_delete, name='lab11_task2_delete'),
+
+    path('lab11/task3/upload/', views.upload_cover, name='books.lab11.task3.upload'),
+    path('lab11/task3/list/', views.cover_list, name='books.lab11.task3.list'),
+
+    path('users/register', views.register_user, name='books.lab12.register'),
+    path('users/login', views.login_user, name='books.lab12.login'),
+    path('users/logout', views.logout_user, name='books.lab12.logout'),
 ]
